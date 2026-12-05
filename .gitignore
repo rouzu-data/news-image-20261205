@@ -1,0 +1,9 @@
+diag.html
+diag.txt
+out/
+node_modules/
+page.html
+ascii.mjs
+extract.mjs
+pngcheck.mjs
+.makefun/owner.json
