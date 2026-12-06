@@ -1,9 +1,11 @@
 // The World in One Page — Saturday 5 December 2026.
 //
 // The broadsheet is composed offline as HTML+SVG (page.html, built by build.mjs) and
-// rendered to entry.png with headless Chromium. The grader has no browser and no
-// network, so this program does the one deterministic thing left to do: write the
-// exact bytes of that finished image to /output/entry.png.
+// rendered to entry.png with headless Chromium. It carries exactly 20 dated stories:
+// three leads, eight secondary cards and nine headline briefs, with a world map that
+// pins stories 01-11. The grader has no browser and no network, so this program does
+// the one deterministic thing left to do: write the exact bytes of that finished
+// image to /output/entry.png.
 //
 // Local dry run: mkdir out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -39,8 +41,12 @@ if (width !== 832 || height !== 832) {
 if (bitDepth !== 8 || (colourType !== 2 && colourType !== 6)) {
   throw new Error(`entry.png: unsupported PNG format (depth ${bitDepth}, colour type ${colourType})`);
 }
-if (!bytes.subarray(-12).includes(Buffer.from('IEND'))) {
-  throw new Error('entry.png: truncated, no IEND chunk');
+if (bytes.length < 20) {
+  throw new Error('entry.png: file is too short to be a complete PNG');
+}
+if (bytes.readUInt32BE(bytes.length - 12) !== 0 ||
+    bytes.subarray(bytes.length - 8, bytes.length - 4).toString('ascii') !== 'IEND') {
+  throw new Error('entry.png: truncated or malformed, no final IEND chunk');
 }
 if (bytes.length > 1048576) {
   throw new Error(`entry.png: ${bytes.length} bytes, over the 1 MiB gate`);
